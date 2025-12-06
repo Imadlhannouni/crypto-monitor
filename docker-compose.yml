@@ -1,0 +1,29 @@
+
+services:
+  price-fetcher:
+    build:
+      context: ./backend/price-fetcher
+      dockerfile: Dockerfile
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      - dbdata:/data
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  notifier:
+    build:
+      context: ./backend/notifier
+      dockerfile: Dockerfile
+    environment:
+      - DATA_DIR=/data
+      - DISCORD_WEBHOOK=${DISCORD_WEBHOOK}
+    volumes:
+      - dbdata:/data
+    depends_on:
+      - price-fetcher
+    restart: unless-stopped
+
+volumes:
+  dbdata:
